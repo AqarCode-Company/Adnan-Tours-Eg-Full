@@ -69,7 +69,7 @@ export default function TripsAdminPage() {
   };
 
   const saveMutation = useMutation({
-    mutationFn: () => {
+    mutationFn: async (): Promise<void> => {
       const payload = {
         slug: editing?.slug ?? nameEn.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-'),
         nameEn: nameEn.trim(),
@@ -85,7 +85,11 @@ export default function TripsAdminPage() {
         currencyCode: price ? currencyCode : null,
         status,
       };
-      return editing ? api.updateTrip(editing.id, payload) : api.createTrip(payload);
+      if (editing) {
+        await api.updateTrip(editing.id, payload);
+        return;
+      }
+      await api.createTrip(payload);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-trips'] });
