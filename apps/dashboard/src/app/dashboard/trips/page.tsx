@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useState, type SyntheticEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import { PublicationStatus, type TripDto } from '@adnan-tours/shared-types';
@@ -91,8 +91,8 @@ export default function TripsAdminPage() {
       }
       await api.createTrip(payload);
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-trips'] });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['admin-trips'] });
       setModalOpen(false);
       pushToast(editing ? 'Trip updated.' : 'Trip created.', 'success');
     },
@@ -101,15 +101,15 @@ export default function TripsAdminPage() {
 
   const archiveMutation = useMutation({
     mutationFn: (id: string) => api.archiveTrip(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-trips'] });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['admin-trips'] });
       setArchiveTarget(null);
       pushToast('Trip archived.', 'success');
     },
     onError: () => pushToast('Unable to archive trip.', 'error'),
   });
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     saveMutation.mutate();
   };
@@ -233,7 +233,10 @@ export default function TripsAdminPage() {
               </div>
               <div>
                 <label className="block text-xs font-medium mb-1">Status</label>
-                <select value={status} onChange={(e) => setStatus(e.target.value as PublicationStatus)} className="w-full rounded-lg border px-3 py-2 text-sm bg-white dark:bg-[#0B1827]">
+                <select value={status} onChange={(e) => {
+                  const value = Object.values(PublicationStatus).find((option) => option === e.target.value);
+                  if (value) setStatus(value);
+                }} className="w-full rounded-lg border px-3 py-2 text-sm bg-white dark:bg-[#0B1827]">
                   {Object.values(PublicationStatus).map((s) => (
                     <option key={s} value={s}>{s}</option>
                   ))}
