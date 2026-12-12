@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
 import express from 'express';
 import { seedFactualDefaults, UPLOAD_ROOT } from './server/db.ts';
@@ -8,6 +9,7 @@ async function startServer() {
   seedFactualDefaults();
 
   const app = express();
+  const httpServer = http.createServer(app);
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '8mb' }));
 
@@ -29,7 +31,7 @@ async function startServer() {
   if (!isProd) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: { middlewareMode: { server: httpServer }, ws: { server: httpServer } },
       appType: 'spa',
     });
     app.use(vite.middlewares);
@@ -42,7 +44,7 @@ async function startServer() {
   }
 
   const port = Number(process.env.PORT ?? 3000);
-  app.listen(port, '0.0.0.0', () => {
+  httpServer.listen(port, '0.0.0.0', () => {
     console.log(`Adnan Tours server listening on http://0.0.0.0:${port}`);
   });
 }
