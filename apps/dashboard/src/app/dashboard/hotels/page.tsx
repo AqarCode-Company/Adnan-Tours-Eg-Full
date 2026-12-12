@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useState, type SyntheticEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import { PublicationStatus, type HotelDto } from '@adnan-tours/shared-types';
@@ -89,8 +89,8 @@ export default function HotelsAdminPage() {
       }
       await api.createHotel(payload);
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-hotels'] });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['admin-hotels'] });
       setModalOpen(false);
       pushToast(editing ? 'Hotel updated successfully.' : 'Hotel created successfully.', 'success');
     },
@@ -99,15 +99,15 @@ export default function HotelsAdminPage() {
 
   const archiveMutation = useMutation({
     mutationFn: (id: string) => api.archiveHotel(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-hotels'] });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['admin-hotels'] });
       setArchiveTarget(null);
       pushToast('Hotel archived.', 'success');
     },
     onError: () => pushToast('Unable to archive hotel.', 'error'),
   });
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     saveMutation.mutate();
   };
@@ -237,7 +237,10 @@ export default function HotelsAdminPage() {
               </div>
               <div>
                 <label className="block text-xs font-medium mb-1">Publication Status</label>
-                <select value={status} onChange={(e) => setStatus(e.target.value as PublicationStatus)} className="w-full rounded-lg border px-3 py-2 text-sm bg-white dark:bg-[#0B1827]">
+                <select value={status} onChange={(e) => {
+                  const value = Object.values(PublicationStatus).find((option) => option === e.target.value);
+                  if (value) setStatus(value);
+                }} className="w-full rounded-lg border px-3 py-2 text-sm bg-white dark:bg-[#0B1827]">
                   {Object.values(PublicationStatus).map((s) => (
                     <option key={s} value={s}>{s}</option>
                   ))}
