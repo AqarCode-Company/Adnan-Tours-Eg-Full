@@ -111,6 +111,9 @@ export function HomeExperience({
           src="/images/hero_cairo_nile_1797077133866.jpg"
           alt={isRtl ? 'منظر النيل في القاهرة عند الغروب' : 'Nile River in Cairo at golden hour'}
           referrerPolicy="no-referrer"
+          // LCP element: load eagerly and fetch with high priority.
+          fetchPriority="high"
+          decoding="async"
           className="absolute inset-0 h-full w-full object-cover opacity-50"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#10243A] via-[#10243A]/65 to-[#10243A]/40" />
@@ -189,6 +192,9 @@ export function HomeExperience({
               src={card.image}
               alt={card.title}
               referrerPolicy="no-referrer"
+              // Below-the-fold gallery: let the browser defer these loads.
+              loading="lazy"
+              decoding="async"
               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />

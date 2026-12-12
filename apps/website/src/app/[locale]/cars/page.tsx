@@ -1,9 +1,10 @@
 import { getTranslations } from 'next-intl/server';
 import { ServiceCategoryType, type CarDto } from '@adnan-tours/shared-types';
-import { serverApiClient } from '@/lib/api';
+import { getCars } from '@/lib/fetch-strategy';
 import { InquiryForm } from '@/components/forms/InquiryForm';
 
-export const dynamic = 'force-dynamic';
+// ISR: serve cached HTML and refresh catalog data in the background.
+export const revalidate = 300;
 
 export default async function CarsPage({
   params,
@@ -14,13 +15,7 @@ export default async function CarsPage({
   const t = await getTranslations();
   const isRtl = locale === 'ar';
 
-  let cars: CarDto[] = [];
-  try {
-    const res = await serverApiClient.getPublicCars(new URLSearchParams({ pageSize: '24' }));
-    cars = res.items;
-  } catch {
-    cars = [];
-  }
+  const cars: CarDto[] = await getCars();
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 space-y-12">

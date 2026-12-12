@@ -1,23 +1,68 @@
-# Adnan Tours API v1 Endpoints
+# API endpoints
 
-Base prefix: `/api/v1` (OpenAPI/Swagger available in Development at `/swagger`).
+This page is a concise route inventory for the current API. The API base path is /api/v1. Confirm request and response DTOs in apps/api/src/AdnanTours.Contracts and controller implementations before integrating a new client.
 
-## Authentication (`/api/v1/auth`)
-- `POST /login` — Rate-limited email/password login returning short-lived JWT + HttpOnly refresh cookie.
-- `POST /refresh` — Rotates hashed refresh token and checks `X-Requested-With` header.
-- `POST /logout` — Revokes active refresh token and clears cookie.
-- `POST /forgot-password` / `POST /reset-password`
-- `GET /me` — Returns current authenticated staff roles and permissions.
+## API discovery and health
 
-## Public (`/api/v1/public`)
-- `GET /settings`, `/destinations`, `/hotels`, `/hotels/{slug}`, `/trips`, `/trips/{slug}`, `/cars`, `/content/{slug}`, `/faqs`
-- `POST /inquiries` & `POST /flight-inquiries` — Idempotent submission (`Idempotency-Key` header) returning reference number.
-- `GET /inquiries/{reference}/status` — Public status lookup (never exposes internal notes).
+| Route | Purpose |
+| --- | --- |
+| /swagger | OpenAPI/Swagger UI in Development |
+| /health/live | Process liveness |
+| /health/ready | Readiness check |
 
-## Admin (`/api/v1/admin`)
-- `GET /dashboard/summary` (`inquiries.read`)
-- `GET /inquiries`, `GET /inquiries/{id}`, `PATCH /inquiries/{id}/status`, `POST /inquiries/{id}/notes`, `POST /inquiries/{id}/assign`
-- `GET /bookings`, `GET /customers`
-- `POST /media/upload` (Binary signature + 10 MB limit)
-- `PUT /content/{slug}`, `PUT /settings`
-- `/catalog/hotels`, `/catalog/trips`, `/catalog/cars`, `/catalog/offers`
+## Authentication — /api/v1/auth
+
+| Method | Route | Purpose |
+| --- | --- | --- |
+| POST | /login | Staff sign-in |
+| POST | /refresh | Refresh session |
+| POST | /logout | End session |
+| POST | /forgot-password | Request password reset |
+| POST | /reset-password | Complete password reset |
+| GET | /me | Current authenticated staff profile and access context |
+
+Authentication is enforced by the API. Confirm cookie names, token lifetimes, and header details in the current implementation before relying on them.
+
+## Public — /api/v1/public
+
+| Method | Route | Purpose |
+| --- | --- | --- |
+| GET | /settings | Public site settings |
+| GET | /destinations | Destination listing |
+| GET | /hotels | Hotel listing |
+| GET | /hotels/{slug} | Hotel detail |
+| GET | /trips | Trip listing |
+| GET | /trips/{slug} | Trip detail |
+| GET | /cars | Car listing |
+| GET | /content/{slug} | Published content |
+| GET | /faqs | Frequently asked questions |
+| POST | /inquiries | Submit an inquiry |
+| POST | /flight-inquiries | Submit a flight inquiry |
+| GET | /inquiries/{reference}/status | Public inquiry status lookup |
+
+Inquiry submission supports an Idempotency-Key header. Public status lookup must not expose internal staff notes.
+
+## Admin — /api/v1/admin
+
+| Method | Route | Purpose |
+| --- | --- | --- |
+| GET | /dashboard/summary | Dashboard summary |
+| GET | /inquiries | Search/list inquiries |
+| GET | /inquiries/{id} | Inquiry detail |
+| PATCH | /inquiries/{id}/status | Update inquiry status |
+| POST | /inquiries/{id}/notes | Add internal note |
+| POST | /inquiries/{id}/assign | Assign inquiry |
+| GET | /bookings | Booking records |
+| GET | /customers | Customer records |
+| POST | /media/upload | Upload media |
+| PUT | /content/{slug} | Update CMS content |
+| PUT | /settings | Update settings |
+
+Catalog administration routes are grouped under /api/v1/admin/catalog/ for hotels, trips, cars, and offers.
+
+## Integration guidance
+
+- Treat this page as a route map, not a substitute for request/response contracts.
+- Use the shared API client where possible.
+- Do not infer provider booking, payment, or email functionality from the existence of inquiry endpoints.
+- Keep this inventory synchronized with API controllers and versioned contracts.

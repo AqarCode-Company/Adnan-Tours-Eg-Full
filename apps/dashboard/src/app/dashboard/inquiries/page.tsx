@@ -16,6 +16,7 @@ import { DataPagination } from '@/components/ui/DataPagination';
 import { TimelineFeed } from '@/components/ui/TimelineFeed';
 import { useDashboardToast } from '@/components/ui/ToastProvider';
 import { useDashboardAuth } from '@/lib/auth-context';
+import { parseStringEnum } from '@/lib/enum';
 
 const columnHelper = createColumnHelper<AdminInquirySummaryDto>();
 
@@ -44,16 +45,21 @@ export default function InquiriesManagementPage() {
 
   const detailQuery = useQuery({
     queryKey: ['admin-inquiry-detail', selectedId],
-    queryFn: () => api.getAdminInquiryDetail(selectedId!),
+    queryFn: () => {
+      if (!selectedId) throw new Error('An inquiry must be selected before loading its details.');
+      return api.getAdminInquiryDetail(selectedId);
+    },
     enabled: Boolean(selectedId),
   });
 
   const statusMutation = useMutation({
     mutationFn: ({ id, status }: { id: string; status: InquiryStatus }) =>
       api.updateInquiryStatus(id, status),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-inquiries'] });
-      queryClient.invalidateQueries({ queryKey: ['admin-inquiry-detail', selectedId] });
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['admin-inquiries'] }),
+        queryClient.invalidateQueries({ queryKey: ['admin-inquiry-detail', selectedId] }),
+      ]);
       pushToast('Inquiry status updated.', 'success');
     },
   });
@@ -61,9 +67,9 @@ export default function InquiriesManagementPage() {
   const noteMutation = useMutation({
     mutationFn: ({ id, content }: { id: string; content: string }) =>
       api.addInquiryNote(id, content, 'Dashboard'),
-    onSuccess: () => {
+    onSuccess: async () => {
       setNoteInput('');
-      queryClient.invalidateQueries({ queryKey: ['admin-inquiry-detail', selectedId] });
+      await queryClient.invalidateQueries({ queryKey: ['admin-inquiry-detail', selectedId] });
       pushToast('Internal note added.', 'success');
     },
   });
@@ -80,7 +86,7 @@ export default function InquiriesManagementPage() {
       r.status,
       r.createdAtUtc,
     ]);
-    const csv = [headers, ...rows].map((row) => row.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const csv = [headers, ...rows].map((row) => row.map((v) => `"${v.replace(/"/g, '""')}"`).join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -220,7 +226,7 @@ export default function InquiriesManagementPage() {
                 <select
                   value={detailQuery.data.status}
                   onChange={(e) =>
-                    statusMutation.mutate({ id: detailQuery.data.id, status: e.target.value as InquiryStatus })
+                    statusMutation.mutate({ id: detailQuery.data.id, status: parseStringEnum(InquiryStatus, e.target.value) ?? InquiryStatus.New })
                   }
                   className="rounded-lg border border-[#10243A]/15 dark:border-white/15 bg-white dark:bg-[#0B1827] px-3 py-2 text-sm"
                 >

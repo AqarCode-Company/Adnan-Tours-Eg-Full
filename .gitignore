@@ -1,14 +1,39 @@
+# Dependencies
 node_modules/
-build/
-dist/
+.pnpm-store/
+
+# Build outputs and caches
 .next/
 out/
-bin/
-obj/
+dist/
+build/
 coverage/
 .turbo/
-.DS_Store
-*.log
-.env*
+**/bin/
+**/obj/
+TestResults/
+.artifacts/
+
+# Local environment and secrets
+.env
+.env.*
 !.env.example
-!apps/**/.env.example
+!**/.env.example
+
+# Logs, editor and OS files
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Local storage and database files
+data/
+storage/
+uploads/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite

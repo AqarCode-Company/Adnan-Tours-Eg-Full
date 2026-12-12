@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useState, type SyntheticEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import { PublicationStatus, TransmissionType, type CarDto } from '@adnan-tours/shared-types';
@@ -10,6 +10,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useDashboardToast } from '@/components/ui/ToastProvider';
 import { useDashboardAuth } from '@/lib/auth-context';
+import { parseStringEnum } from '@/lib/enum';
 
 export default function CarsAdminPage() {
   const { api, user, hasPermission } = useDashboardAuth();
@@ -65,7 +66,7 @@ export default function CarsAdminPage() {
   };
 
   const saveMutation = useMutation({
-    mutationFn: () => {
+    mutationFn: async (): Promise<void> => {
       const payload = {
         slug: editing?.slug ?? `${make}-${model}-${year}`.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
         make: make.trim(),
@@ -80,10 +81,14 @@ export default function CarsAdminPage() {
         currencyCode: dailyPrice ? currencyCode : null,
         status,
       };
-      return editing ? api.updateCar(editing.id, payload) : api.createCar(payload);
+      if (editing) {
+        await api.updateCar(editing.id, payload);
+        return;
+      }
+      await api.createCar(payload);
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-cars'] });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['admin-cars'] });
       setModalOpen(false);
       pushToast(editing ? 'Vehicle updated.' : 'Vehicle added.', 'success');
     },
@@ -92,15 +97,15 @@ export default function CarsAdminPage() {
 
   const archiveMutation = useMutation({
     mutationFn: (id: string) => api.archiveCar(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-cars'] });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['admin-cars'] });
       setArchiveTarget(null);
       pushToast('Vehicle archived.', 'success');
     },
     onError: () => pushToast('Unable to archive vehicle.', 'error'),
   });
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     saveMutation.mutate();
   };
@@ -201,7 +206,10 @@ export default function CarsAdminPage() {
               </div>
               <div>
                 <label className="block text-xs font-medium mb-1">Transmission</label>
-                <select value={transmission} onChange={(e) => setTransmission(e.target.value as TransmissionType)} className="w-full rounded-lg border px-3 py-2 text-sm bg-white dark:bg-[#0B1827]">
+                <select value={transmission} onChange={(e) => {
+                  const value = parseStringEnum(TransmissionType, e.target.value);
+                  if (value) setTransmission(value);
+                }} className="w-full rounded-lg border px-3 py-2 text-sm bg-white dark:bg-[#0B1827]">
                   <option value={TransmissionType.Automatic}>Automatic</option>
                   <option value={TransmissionType.Manual}>Manual</option>
                 </select>
@@ -217,7 +225,10 @@ export default function CarsAdminPage() {
             </div>
             <div>
               <label className="block text-xs font-medium mb-1">Publication Status</label>
-              <select value={status} onChange={(e) => setStatus(e.target.value as PublicationStatus)} className="w-full rounded-lg border px-3 py-2 text-sm bg-white dark:bg-[#0B1827]">
+              <select value={status} onChange={(e) => {
+                  const value = parseStringEnum(PublicationStatus, e.target.value);
+                  if (value) setStatus(value);
+                }} className="w-full rounded-lg border px-3 py-2 text-sm bg-white dark:bg-[#0B1827]">
                 {Object.values(PublicationStatus).map((s) => (
                   <option key={s} value={s}>{s}</option>
                 ))}

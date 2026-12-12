@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type SyntheticEvent } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { Save } from 'lucide-react';
 import { DashboardShell } from '@/components/layout/DashboardShell';
@@ -63,7 +63,7 @@ export default function SettingsAdminPage() {
     onError: () => pushToast('Unable to save settings.', 'error'),
   });
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     saveMutation.mutate();
   };

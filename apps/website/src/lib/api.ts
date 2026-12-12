@@ -10,3 +10,5 @@ const browserBaseUrl =
 
 export const serverApiClient = new AdnanToursApiClient({ baseUrl: serverBaseUrl });
 export const browserApiClient = new AdnanToursApiClient({ baseUrl: browserBaseUrl });
+
+export { ApiClientError } from '@adnan-tours/api-client';

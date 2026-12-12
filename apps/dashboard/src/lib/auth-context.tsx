@@ -43,8 +43,9 @@ export function DashboardAuthProvider({ children }: { children: React.ReactNode 
   );
 
   useEffect(() => {
-    let active = true;
-    (async () => {
+    const controller = new AbortController();
+
+    const refreshSession = async () => {
       try {
         const res = await fetch(
           `${process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:5080/api/v1'}/auth/refresh`,
@@ -52,21 +53,24 @@ export function DashboardAuthProvider({ children }: { children: React.ReactNode 
             method: 'POST',
             credentials: 'include',
             headers: { 'X-Requested-With': 'AdnanToursWeb' },
+            signal: controller.signal,
           },
         );
-        if (res.ok && active) {
+        if (res.ok) {
           const data = (await res.json()) as LoginResponse;
           handleTokenRefreshed(data);
         }
-      } catch {
-        // User remains unauthenticated until login
+      } catch (error) {
+        if (!(error instanceof DOMException && error.name === 'AbortError')) {
+          // User remains unauthenticated until login.
+        }
       } finally {
-        if (active) setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
-    })();
-    return () => {
-      active = false;
     };
+
+    void refreshSession();
+    return () => controller.abort();
   }, [handleTokenRefreshed]);
 
   const login = useCallback(

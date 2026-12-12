@@ -1,7 +1,8 @@
 import { getTranslations } from 'next-intl/server';
 import { serverApiClient } from '@/lib/api';
 
-export const dynamic = 'force-dynamic';
+// ISR: CMS content is served from cache and refreshed in the background.
+export const revalidate = 3600;
 
 export default async function AboutPage({
   params,

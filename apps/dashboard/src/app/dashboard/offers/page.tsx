@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useState, type SyntheticEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import { PublicationStatus, type OfferDto } from '@adnan-tours/shared-types';
@@ -10,6 +10,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useDashboardToast } from '@/components/ui/ToastProvider';
 import { useDashboardAuth } from '@/lib/auth-context';
+import { parseStringEnum } from '@/lib/enum';
 
 export default function OffersAdminPage() {
   const { api, user, hasPermission } = useDashboardAuth();
@@ -62,7 +63,7 @@ export default function OffersAdminPage() {
   };
 
   const saveMutation = useMutation({
-    mutationFn: () => {
+    mutationFn: async (): Promise<void> => {
       const payload = {
         slug: editing?.slug ?? titleEn.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-'),
         titleEn: titleEn.trim(),
@@ -74,10 +75,14 @@ export default function OffersAdminPage() {
         endsAtUtc: new Date(endsAtUtc).toISOString(),
         status,
       };
-      return editing ? api.updateOffer(editing.id, payload) : api.createOffer(payload);
+      if (editing) {
+        await api.updateOffer(editing.id, payload);
+        return;
+      }
+      await api.createOffer(payload);
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-offers'] });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['admin-offers'] });
       setModalOpen(false);
       pushToast(editing ? 'Offer updated.' : 'Offer created.', 'success');
     },
@@ -86,15 +91,15 @@ export default function OffersAdminPage() {
 
   const archiveMutation = useMutation({
     mutationFn: (id: string) => api.archiveOffer(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-offers'] });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['admin-offers'] });
       setArchiveTarget(null);
       pushToast('Offer archived.', 'success');
     },
     onError: () => pushToast('Unable to archive offer.', 'error'),
   });
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     saveMutation.mutate();
   };
@@ -204,7 +209,10 @@ export default function OffersAdminPage() {
               </div>
               <div>
                 <label className="block text-xs font-medium mb-1">Status</label>
-                <select value={status} onChange={(e) => setStatus(e.target.value as PublicationStatus)} className="w-full rounded-lg border px-3 py-2 text-sm bg-white dark:bg-[#0B1827]">
+                <select value={status} onChange={(e) => {
+                  const value = parseStringEnum(PublicationStatus, e.target.value);
+                  if (value) setStatus(value);
+                }} className="w-full rounded-lg border px-3 py-2 text-sm bg-white dark:bg-[#0B1827]">
                   {Object.values(PublicationStatus).map((s) => (
                     <option key={s} value={s}>{s}</option>
                   ))}

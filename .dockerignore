@@ -1,0 +1,26 @@
+# Source control and local tooling
+.git
+.github
+.vscode
+.idea
+
+# Dependencies and generated outputs
+**/node_modules
+**/.next
+**/dist
+**/build
+**/coverage
+**/.turbo
+**/bin
+**/obj
+**/TestResults
+
+# Local secrets and environment files
+.env
+.env.*
+**/.env
+**/.env.*
+
+# OS noise
+.DS_Store
+Thumbs.db
