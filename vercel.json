@@ -1,0 +1,4 @@
+{
+  "buildCommand": "pnpm --filter @adnan-tours/legacy build",
+  "outputDirectory": "apps/legacy/dist"
+}
