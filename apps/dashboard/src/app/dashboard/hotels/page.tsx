@@ -69,7 +69,7 @@ export default function HotelsAdminPage() {
   };
 
   const saveMutation = useMutation({
-    mutationFn: () => {
+    mutationFn: async (): Promise<void> => {
       const payload = {
         slug: slug.trim() || nameEn.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-'),
         nameEn: nameEn.trim(),
@@ -83,7 +83,11 @@ export default function HotelsAdminPage() {
         priceDisplayMode: startingPrice ? ('StartingFrom' as const) : ('InquiryOnly' as const),
         status,
       };
-      return editing ? api.updateHotel(editing.id, payload) : api.createHotel(payload);
+      if (editing) {
+        await api.updateHotel(editing.id, payload);
+        return;
+      }
+      await api.createHotel(payload);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-hotels'] });
