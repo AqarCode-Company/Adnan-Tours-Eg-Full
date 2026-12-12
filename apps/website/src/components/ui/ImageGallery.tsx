@@ -44,6 +44,8 @@ export function ImageGallery({
             alt={active.altText ?? fallbackTitle}
             referrerPolicy="no-referrer"
             onError={() => setFailedUrls((prev) => ({ ...prev, [active.url]: true }))}
+            loading="lazy"
+            decoding="async"
             className="h-full w-full object-cover"
           />
         )}
@@ -66,6 +68,8 @@ export function ImageGallery({
                 src={img.url}
                 alt={img.altText ?? fallbackTitle}
                 referrerPolicy="no-referrer"
+                loading="lazy"
+                decoding="async"
                 className="h-full w-full object-cover"
               />
             </button>

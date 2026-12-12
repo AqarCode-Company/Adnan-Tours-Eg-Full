@@ -11,6 +11,8 @@ export function DestinationCard({ item, locale }: { item: DestinationDto; locale
             src={item.coverImageUrl}
             alt={isRtl ? item.nameAr : item.nameEn}
             referrerPolicy="no-referrer"
+            loading="lazy"
+            decoding="async"
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         </div>
@@ -40,6 +42,8 @@ export function HotelCard({ item, locale }: { item: HotelDto; locale: string }) 
             src={cover}
             alt={isRtl ? item.nameAr : item.nameEn}
             referrerPolicy="no-referrer"
+            loading="lazy"
+            decoding="async"
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         </div>
@@ -70,6 +74,8 @@ export function TripCard({ item, locale }: { item: TripDto; locale: string }) {
             src={cover}
             alt={isRtl ? item.nameAr : item.nameEn}
             referrerPolicy="no-referrer"
+            loading="lazy"
+            decoding="async"
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         </div>
@@ -99,6 +105,8 @@ export function CarCard({ item, locale }: { item: CarDto; locale: string }) {
             src={cover}
             alt={`${item.make} ${item.model}`}
             referrerPolicy="no-referrer"
+            loading="lazy"
+            decoding="async"
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         </div>
@@ -128,6 +136,8 @@ export function OfferCard({ item, locale }: { item: OfferDto; locale: string }) 
             src={item.bannerImageUrl}
             alt={isRtl ? item.titleAr : item.titleEn}
             referrerPolicy="no-referrer"
+            loading="lazy"
+            decoding="async"
             className="h-full w-full object-cover"
           />
         </div>

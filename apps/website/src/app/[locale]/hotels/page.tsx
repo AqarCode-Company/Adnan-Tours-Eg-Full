@@ -1,10 +1,11 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { ServiceCategoryType, type HotelDto } from '@adnan-tours/shared-types';
-import { serverApiClient } from '@/lib/api';
+import { getHotels } from '@/lib/fetch-strategy';
 import { InquiryForm } from '@/components/forms/InquiryForm';
 
-export const dynamic = 'force-dynamic';
+// ISR: serve cached HTML and refresh catalog data in the background.
+export const revalidate = 300;
 
 export default async function HotelsPage({
   params,
@@ -15,13 +16,7 @@ export default async function HotelsPage({
   const t = await getTranslations();
   const isRtl = locale === 'ar';
 
-  let hotels: HotelDto[] = [];
-  try {
-    const res = await serverApiClient.getPublicHotels(new URLSearchParams({ pageSize: '24' }));
-    hotels = res.items;
-  } catch {
-    hotels = [];
-  }
+  const hotels: HotelDto[] = await getHotels();
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 space-y-12">

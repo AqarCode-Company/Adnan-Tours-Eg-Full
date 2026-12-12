@@ -8,7 +8,8 @@ import type {
   TripDto,
 } from '@adnan-tours/shared-types';
 
-export const dynamic = 'force-dynamic';
+// ISR: home page content is served from cache and refreshed in the background.
+export const revalidate = 300;
 
 export default async function HomePage() {
   let destinations: DestinationDto[] = [];

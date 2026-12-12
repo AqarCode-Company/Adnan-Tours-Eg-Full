@@ -3,7 +3,8 @@ import type { OfferDto } from '@adnan-tours/shared-types';
 import { OfferCard } from '@/components/ui/CatalogCards';
 import { EmptyState } from '@/components/ui/States';
 
-export const dynamic = 'force-dynamic';
+// ISR: offers are served from cache and refreshed in the background.
+export const revalidate = 300;
 
 export default async function OffersPage({
   params,

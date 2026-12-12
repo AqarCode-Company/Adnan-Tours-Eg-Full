@@ -46,6 +46,8 @@ export class AdnanToursApiClient {
   private readonly baseUrl: string;
   private readonly getAccessToken?: () => string | null;
   private readonly onTokenRefreshed?: (response: LoginResponse | null) => void;
+  /** In-flight refresh promise so concurrent 401s share a single refresh round-trip. */
+  private refreshInFlight: Promise<boolean> | null = null;
 
   constructor(config: ApiClientConfig) {
     this.baseUrl = config.baseUrl.replace(/\/+$/, '');
@@ -103,22 +105,36 @@ export class AdnanToursApiClient {
   }
 
   private async tryRefresh(): Promise<boolean> {
-    try {
-      const res = await fetch(`${this.baseUrl}/auth/refresh`, {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'X-Requested-With': 'AdnanToursWeb' },
-      });
-      if (!res.ok) {
+    // Coalesce concurrent refresh attempts into one request (avoids a stampede
+    // of /auth/refresh calls when several admin requests hit 401 at once).
+    if (this.refreshInFlight) {
+      return this.refreshInFlight;
+    }
+
+    this.refreshInFlight = (async () => {
+      try {
+        const res = await fetch(`${this.baseUrl}/auth/refresh`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'X-Requested-With': 'AdnanToursWeb' },
+        });
+        if (!res.ok) {
+          this.onTokenRefreshed?.(null);
+          return false;
+        }
+        const data = (await res.json()) as LoginResponse;
+        this.onTokenRefreshed?.(data);
+        return true;
+      } catch {
         this.onTokenRefreshed?.(null);
         return false;
       }
-      const data = (await res.json()) as LoginResponse;
-      this.onTokenRefreshed?.(data);
-      return true;
-    } catch {
-      this.onTokenRefreshed?.(null);
-      return false;
+    })();
+
+    try {
+      return await this.refreshInFlight;
+    } finally {
+      this.refreshInFlight = null;
     }
   }
 
