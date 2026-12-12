@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useState, type SyntheticEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import { PublicationStatus, TransmissionType, type CarDto } from '@adnan-tours/shared-types';
@@ -86,8 +86,8 @@ export default function CarsAdminPage() {
       }
       await api.createCar(payload);
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-cars'] });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['admin-cars'] });
       setModalOpen(false);
       pushToast(editing ? 'Vehicle updated.' : 'Vehicle added.', 'success');
     },
@@ -96,15 +96,15 @@ export default function CarsAdminPage() {
 
   const archiveMutation = useMutation({
     mutationFn: (id: string) => api.archiveCar(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-cars'] });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['admin-cars'] });
       setArchiveTarget(null);
       pushToast('Vehicle archived.', 'success');
     },
     onError: () => pushToast('Unable to archive vehicle.', 'error'),
   });
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     saveMutation.mutate();
   };
@@ -205,7 +205,10 @@ export default function CarsAdminPage() {
               </div>
               <div>
                 <label className="block text-xs font-medium mb-1">Transmission</label>
-                <select value={transmission} onChange={(e) => setTransmission(e.target.value as TransmissionType)} className="w-full rounded-lg border px-3 py-2 text-sm bg-white dark:bg-[#0B1827]">
+                <select value={transmission} onChange={(e) => {
+                  const value = Object.values(TransmissionType).find((option) => option === e.target.value);
+                  if (value) setTransmission(value);
+                }} className="w-full rounded-lg border px-3 py-2 text-sm bg-white dark:bg-[#0B1827]">
                   <option value={TransmissionType.Automatic}>Automatic</option>
                   <option value={TransmissionType.Manual}>Manual</option>
                 </select>
@@ -221,7 +224,10 @@ export default function CarsAdminPage() {
             </div>
             <div>
               <label className="block text-xs font-medium mb-1">Publication Status</label>
-              <select value={status} onChange={(e) => setStatus(e.target.value as PublicationStatus)} className="w-full rounded-lg border px-3 py-2 text-sm bg-white dark:bg-[#0B1827]">
+              <select value={status} onChange={(e) => {
+                  const value = Object.values(PublicationStatus).find((option) => option === e.target.value);
+                  if (value) setStatus(value);
+                }} className="w-full rounded-lg border px-3 py-2 text-sm bg-white dark:bg-[#0B1827]">
                 {Object.values(PublicationStatus).map((s) => (
                   <option key={s} value={s}>{s}</option>
                 ))}
