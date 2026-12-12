@@ -1,9 +1,16 @@
 import { notFound } from 'next/navigation';
 import { ServiceCategoryType } from '@adnan-tours/shared-types';
-import { serverApiClient } from '@/lib/api';
+import { getHotelBySlug, getHotels } from '@/lib/fetch-strategy';
 import { InquiryForm } from '@/components/forms/InquiryForm';
 
-export const dynamic = 'force-dynamic';
+// ISR: pre-rendered via generateStaticParams, refreshed in the background.
+export const revalidate = 3600;
+
+export async function generateStaticParams() {
+  // Best-effort: if the API is unreachable at build time, fall back to on-demand rendering.
+  const hotels = await getHotels();
+  return hotels.map((hotel) => ({ slug: hotel.slug }));
+}
 
 export default async function HotelDetailPage({
   params,
@@ -13,10 +20,8 @@ export default async function HotelDetailPage({
   const { locale, slug } = await params;
   const isRtl = locale === 'ar';
 
-  let hotel;
-  try {
-    hotel = await serverApiClient.getPublicHotelBySlug(slug);
-  } catch {
+  const hotel = await getHotelBySlug(slug);
+  if (!hotel) {
     notFound();
   }
 

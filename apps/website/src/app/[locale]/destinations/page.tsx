@@ -4,7 +4,8 @@ import { DestinationCard } from '@/components/ui/CatalogCards';
 import { EmptyState } from '@/components/ui/States';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 
-export const dynamic = 'force-dynamic';
+// ISR: destinations are served from cache and refreshed in the background.
+export const revalidate = 3600;
 
 export default async function DestinationsPage({
   params,

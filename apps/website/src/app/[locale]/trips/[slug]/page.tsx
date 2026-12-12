@@ -1,9 +1,17 @@
 import { notFound } from 'next/navigation';
 import { ServiceCategoryType } from '@adnan-tours/shared-types';
-import { serverApiClient } from '@/lib/api';
+import { getTripBySlug } from '@/lib/fetch-strategy';
 import { InquiryForm } from '@/components/forms/InquiryForm';
 
-export const dynamic = 'force-dynamic';
+// ISR: pre-rendered via generateStaticParams, refreshed in the background.
+export const revalidate = 3600;
+
+export async function generateStaticParams() {
+  // Best-effort: if the API is unreachable at build time, fall back to on-demand rendering.
+  const { getTrips } = await import('@/lib/fetch-strategy');
+  const trips = await getTrips();
+  return trips.map((trip) => ({ slug: trip.slug }));
+}
 
 export default async function TripDetailPage({
   params,
@@ -13,10 +21,8 @@ export default async function TripDetailPage({
   const { locale, slug } = await params;
   const isRtl = locale === 'ar';
 
-  let trip;
-  try {
-    trip = await serverApiClient.getPublicTripBySlug(slug);
-  } catch {
+  const trip = await getTripBySlug(slug);
+  if (!trip) {
     notFound();
   }
 

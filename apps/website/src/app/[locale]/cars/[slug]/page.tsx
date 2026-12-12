@@ -1,11 +1,18 @@
 import { notFound } from 'next/navigation';
 import { ServiceCategoryType } from '@adnan-tours/shared-types';
-import { serverApiClient } from '@/lib/api';
+import { getCarBySlug, getCars } from '@/lib/fetch-strategy';
 import { InquiryForm } from '@/components/forms/InquiryForm';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { ImageGallery } from '@/components/ui/ImageGallery';
 
-export const dynamic = 'force-dynamic';
+// ISR: pre-rendered via generateStaticParams, refreshed in the background.
+export const revalidate = 3600;
+
+export async function generateStaticParams() {
+  // Best-effort: if the API is unreachable at build time, fall back to on-demand rendering.
+  const cars = await getCars();
+  return cars.map((car) => ({ slug: car.slug }));
+}
 
 export default async function CarDetailPage({
   params,
@@ -15,10 +22,8 @@ export default async function CarDetailPage({
   const { locale, slug } = await params;
   const isRtl = locale === 'ar';
 
-  let car;
-  try {
-    car = await serverApiClient.getPublicCarBySlug(slug);
-  } catch {
+  const car = await getCarBySlug(slug);
+  if (!car) {
     notFound();
   }
 
