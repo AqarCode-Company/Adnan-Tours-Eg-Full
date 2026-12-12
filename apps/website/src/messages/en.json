@@ -1,0 +1,129 @@
+{
+  "brand": {
+    "name": "Adnan Tours",
+    "tagline": "Your gateway to Egypt and beyond.",
+    "address": "Sarayat El Maadi, Street 5, Building 3B, Ground Floor, Cairo, Egypt",
+    "phone": "01114141014",
+    "email": "info@adnan-tours.com"
+  },
+  "nav": {
+    "home": "Home",
+    "hotels": "Hotels",
+    "trips": "Trips",
+    "cars": "Car Rental",
+    "flights": "Flights",
+    "offers": "Offers",
+    "destinations": "Destinations",
+    "about": "About",
+    "contact": "Contact",
+    "bookCta": "Request Quote",
+    "trackCta": "Track Inquiry",
+    "switchLang": "العربية",
+    "toggleTheme": "Toggle Theme",
+    "whatsapp": "WhatsApp"
+  },
+  "hero": {
+    "headline": "Thoughtfully coordinated journeys from Cairo to Egypt and beyond",
+    "subtitle": "Hotel reservations, curated tours, car rentals, and flight inquiries handled transparently by our travel desk in Sarayat El Maadi.",
+    "primaryCta": "Explore Trips",
+    "secondaryCta": "Contact Us"
+  },
+  "search": {
+    "title": "Start Your Travel Request",
+    "serviceLabel": "Service Type",
+    "destinationPlaceholder": "Desired destination",
+    "checkIn": "Start Date",
+    "checkOut": "End Date",
+    "guests": "Travelers",
+    "submit": "Submit Inquiry"
+  },
+  "sections": {
+    "destinationsTitle": "Featured Destinations",
+    "destinationsEmpty": "Published destinations appear here as administrators add verified offerings. Submit a custom request for any destination now.",
+    "hotelsTitle": "Hotels & Stays",
+    "hotelsEmpty": "Hotel listings are being curated via our operations portal. Send your accommodation requirements and our team will respond with verified options.",
+    "tripsTitle": "Trips & Experiences",
+    "tripsEmpty": "Tour itineraries are being published by our travel specialists. Submit a custom trip inquiry to receive a tailored proposal.",
+    "carsTitle": "Car Rental Service",
+    "carsBody": "Chauffeured or self-drive vehicles arranged with transparent rental terms and Cairo or airport pickup.",
+    "flightsTitle": "Flight Inquiries",
+    "flightsBody": "Share your route, travel dates, and cabin preference. Our specialists check real airline schedules and return with an accurate quotation.",
+    "whyTitle": "Why Choose Adnan Tours",
+    "whyItems": [
+      { "title": "01. Dedicated Human Coordination", "body": "Direct support from our Sarayat El Maadi office without automated runaround or unverified promises." },
+      { "title": "02. Transparent Availability & Pricing", "body": "No reservation is marked confirmed until verified in writing with both you and the supplier." },
+      { "title": "03. Unified Travel Desk", "body": "Hotels, tours, car rentals, and flight requests managed under one clear reference number." }
+    ],
+    "processTitle": "How Booking Works",
+    "processSteps": [
+      { "step": "01", "title": "Submit Request", "body": "Select a service and share your travel details to receive an instant reference number." },
+      { "step": "02", "title": "Review & Quotation", "body": "An Adnan Tours specialist verifies live supplier availability and prepares your tailored quote." },
+      { "step": "03", "title": "Confirmation & Support", "body": "Once approved by you and confirmed with the supplier, your itinerary is finalized." }
+    ],
+    "faqTitle": "Frequently Asked Questions",
+    "faqEmpty": "Administrators can publish verified FAQs through the content management dashboard.",
+    "finalCtaTitle": "Planning your next trip?",
+    "finalCtaBody": "Share your itinerary requirements online or speak directly with our Cairo desk by phone or WhatsApp."
+  },
+  "forms": {
+    "name": "Full Name",
+    "countryCode": "Country Code",
+    "phone": "Phone Number",
+    "email": "Email Address",
+    "destination": "Destination",
+    "checkIn": "Check-in / Start Date",
+    "checkOut": "Check-out / End Date",
+    "adults": "Adults",
+    "children": "Children",
+    "infants": "Infants",
+    "rooms": "Rooms",
+    "budget": "Estimated Budget (Optional)",
+    "message": "Additional Details or Requirements",
+    "tripType": "Trip Type",
+    "roundTrip": "Round-trip",
+    "oneWay": "One-way",
+    "origin": "Origin City / Airport",
+    "departureDate": "Departure Date",
+    "returnDate": "Return Date",
+    "cabinClass": "Cabin Class",
+    "submitInquiry": "Submit Request",
+    "submitting": "Submitting...",
+    "successTitle": "Your request has been received",
+    "successBody": "Keep this reference number to track your inquiry with Adnan Tours:",
+    "referenceLabel": "Reference Number",
+    "whatsappFollowup": "Follow up on WhatsApp",
+    "errorGeneric": "Unable to submit request right now. Please check your details and try again."
+  },
+  "track": {
+    "title": "Track Your Inquiry",
+    "placeholder": "Enter reference number e.g. ADN-20261212-A1B2C3",
+    "button": "Check Status",
+    "notFound": "No inquiry was found matching that reference number."
+  },
+  "footer": {
+    "rights": "All rights reserved to Adnan Tours.",
+    "officeTitle": "Cairo Travel Desk",
+    "hours": "Sun – Thu · 09:00 AM – 06:00 PM",
+    "servicesTitle": "Travel Services",
+    "companyTitle": "Explore",
+    "legalTitle": "Legal & Preferences",
+    "privacy": "Privacy Policy",
+    "terms": "Terms & Conditions",
+    "cookieSettings": "Cookie Settings"
+  },
+  "cookies": {
+    "title": "Privacy & Cookie Preferences",
+    "description": "We use essential cookies to remember your theme, language, and secure inquiry forms, plus optional analytics that never collect personal contact details.",
+    "acceptAll": "Accept All",
+    "rejectAll": "Essential Only",
+    "customize": "Customize",
+    "savePreferences": "Save Preferences",
+    "alwaysActive": "Always Active",
+    "essentialTitle": "Strictly Necessary Cookies",
+    "essentialDesc": "Required for theme state, Arabic/English direction, CSRF protection, and session security.",
+    "analyticsTitle": "Analytics & Performance",
+    "analyticsDesc": "Helps us measure aggregate page reliability without recording PII such as emails or phone numbers.",
+    "functionalTitle": "Functional Preferences",
+    "functionalDesc": "Remembers your preferred travel service filter for faster future visits."
+  }
+}

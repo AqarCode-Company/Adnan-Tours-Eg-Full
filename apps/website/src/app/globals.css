@@ -1,0 +1,71 @@
+@import "tailwindcss";
+@import "@adnan-tours/design-tokens/tokens.css";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--surface-canvas);
+    color: var(--surface-ink);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+.font-display-ar {
+  font-family: var(--font-sans-ar);
+}
+
+.font-display-en {
+  font-family: var(--font-display-en);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(16, 36, 58, 0.28) #efeae0;
+}
+
+.dark * {
+  scrollbar-color: rgba(217, 200, 167, 0.34) #0f2034;
+}
+
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: #efeae0;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: #0f2034;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: rgba(16, 36, 58, 0.28);
+  border-radius: 9999px;
+  border: 2px solid #efeae0;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background-color: rgba(217, 200, 167, 0.34);
+  border-color: #0f2034;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #4c8c8a;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background-color: #63aba9;
+}
+

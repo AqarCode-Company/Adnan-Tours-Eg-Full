@@ -1,0 +1,42 @@
+{
+  "name": "@adnan-tours/website",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3001",
+    "build": "next build",
+    "start": "next start -p 3001",
+    "lint": "eslint src",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@adnan-tours/api-client": "workspace:*",
+    "@adnan-tours/design-tokens": "workspace:*",
+    "@adnan-tours/shared-schemas": "workspace:*",
+    "@adnan-tours/shared-types": "workspace:*",
+    "@gsap/react": "^2.1.2",
+    "@hookform/resolvers": "^4.1.3",
+    "gsap": "^3.12.7",
+    "lucide-react": "^0.546.0",
+    "motion": "^12.23.24",
+    "next": "^15.2.3",
+    "next-intl": "^4.0.0",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "react-hook-form": "^7.55.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@adnan-tours/eslint-config": "workspace:*",
+    "@adnan-tours/typescript-config": "workspace:*",
+    "@tailwindcss/postcss": "^4.1.0",
+    "@testing-library/react": "^16.2.0",
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.7.3",
+    "vitest": "^3.1.1"
+  }
+}

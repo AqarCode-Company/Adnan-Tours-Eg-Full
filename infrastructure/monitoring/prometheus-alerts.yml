@@ -1,0 +1,10 @@
+groups:
+  - name: adnan-tours-health
+    rules:
+      - alert: ApiReadinessDown
+        expr: probe_success{job="adnan-tours-api"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Adnan Tours API readiness probe is failing."

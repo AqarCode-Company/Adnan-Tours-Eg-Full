@@ -1,1 +1,100 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --surface-canvas: #f7f4ed;
+    --surface-card: #ffffff;
+    --ink: #252b31;
+    --ink-muted: #5a636c;
+    --brand: #10243a;
+    --accent: #4c8c8a;
+    --sand: #d9c8a7;
+    --scrollbar-track: #efeae0;
+    --scrollbar-thumb: rgba(16, 36, 58, 0.28);
+    --scrollbar-thumb-hover: #4c8c8a;
+  }
+
+  .dark {
+    color-scheme: dark;
+    --surface-canvas: #0b1827;
+    --surface-card: #10243a;
+    --ink: #f7f4ed;
+    --ink-muted: #b5c0cc;
+    --brand: #d9c8a7;
+    --accent: #63aba9;
+    --sand: #d9c8a7;
+    --scrollbar-track: #0f2034;
+    --scrollbar-thumb: rgba(217, 200, 167, 0.34);
+    --scrollbar-thumb-hover: #63aba9;
+  }
+
+  html {
+    background-color: var(--surface-canvas);
+    color: var(--ink);
+    scroll-behavior: smooth;
+    font-family: "Cairo", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  }
+
+  html[lang="en"] {
+    font-family: "Plus Jakarta Sans", "Cairo", system-ui, -apple-system, sans-serif;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+
+  ::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-thumb);
+    border-radius: 9999px;
+    border: 2px solid var(--scrollbar-track);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scrollbar-thumb-hover);
+  }
+
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  button:focus-visible,
+  a:focus-visible {
+    outline: 2px solid rgba(76, 140, 138, 0.55);
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: "Cormorant Garamond", "Cairo", Georgia, serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.adnan-card {
+  border-radius: 1rem;
+  border: 1px solid rgba(16, 36, 58, 0.11);
+  box-shadow: 0 10px 30px -18px rgba(16, 36, 58, 0.18);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dark .adnan-card {
+  border-color: rgba(217, 200, 167, 0.16);
+  box-shadow: 0 12px 32px -18px rgba(0, 0, 0, 0.55);
+}
+
+.adnan-card:hover {
+  border-color: rgba(76, 140, 138, 0.55);
+}

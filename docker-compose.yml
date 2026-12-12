@@ -1,0 +1,104 @@
+name: adnan-tours-platform
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: adnan-tours-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: adnan_tours
+      POSTGRES_USER: ${POSTGRES_USER:-adnan_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-CHANGE_ME_DEV_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-adnan_app} -d adnan_tours"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: adnan-tours-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: ./apps/api
+      dockerfile: ../../infrastructure/docker/api.Dockerfile
+    container_name: adnan-tours-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:5080
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=adnan_tours;Username=${POSTGRES_USER:-adnan_app};Password=${POSTGRES_PASSWORD:-CHANGE_ME_DEV_PASSWORD}
+      Redis__ConnectionString: redis:6379
+      Jwt__Issuer: https://api.adnan-tours.com
+      Jwt__Audience: https://adnan-tours.com
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:?Set JWT_SIGNING_KEY in .env}
+      Cors__AllowedOrigins__0: http://localhost:3001
+      Cors__AllowedOrigins__1: http://localhost:3002
+      AdminProvisioning__Email: ${ADMIN_PROVISIONING_EMAIL:-}
+      AdminProvisioning__Password: ${ADMIN_PROVISIONING_PASSWORD:-}
+    ports:
+      - "5080:5080"
+    volumes:
+      - media_storage:/app/storage
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5080/health/ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  website:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/website.Dockerfile
+    container_name: adnan-tours-website
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      NEXT_PUBLIC_SITE_URL: http://localhost:3001
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:5080/api/v1
+      API_INTERNAL_BASE_URL: http://api:5080/api/v1
+      NEXT_PUBLIC_DEFAULT_LOCALE: ar
+    ports:
+      - "3001:3001"
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/dashboard.Dockerfile
+    container_name: adnan-tours-dashboard
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      NEXT_PUBLIC_DASHBOARD_URL: http://localhost:3002
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:5080/api/v1
+    ports:
+      - "3002:3002"
+
+volumes:
+  postgres_data:
+  redis_data:
+  media_storage:
