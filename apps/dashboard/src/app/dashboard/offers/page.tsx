@@ -62,7 +62,7 @@ export default function OffersAdminPage() {
   };
 
   const saveMutation = useMutation({
-    mutationFn: () => {
+    mutationFn: async (): Promise<void> => {
       const payload = {
         slug: editing?.slug ?? titleEn.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-'),
         titleEn: titleEn.trim(),
@@ -74,7 +74,11 @@ export default function OffersAdminPage() {
         endsAtUtc: new Date(endsAtUtc).toISOString(),
         status,
       };
-      return editing ? api.updateOffer(editing.id, payload) : api.createOffer(payload);
+      if (editing) {
+        await api.updateOffer(editing.id, payload);
+        return;
+      }
+      await api.createOffer(payload);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-offers'] });
