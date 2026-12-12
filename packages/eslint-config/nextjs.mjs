@@ -16,7 +16,7 @@ export const nextjsConfig = [
         allowNullish: true
       }],
       '@typescript-eslint/restrict-plus-operands': ['error', {
-        allowString: true
+        allowNumberAndString: true
       }],
       // Deprecations are surfaced without blocking builds so framework
       // migrations can be handled deliberately rather than opportunistically.
