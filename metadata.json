@@ -1,6 +1,0 @@
-{
-  "name": "Adnan Tours",
-  "description": "Your gateway to Egypt and beyond — Bilingual travel platform, admin dashboard, and ASP.NET Core API for Adnan Tours in Sarayat El Maadi, Cairo.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
