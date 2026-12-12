@@ -206,7 +206,7 @@ export default function CarsAdminPage() {
               <div>
                 <label className="block text-xs font-medium mb-1">Transmission</label>
                 <select value={transmission} onChange={(e) => {
-                  const value = Object.values(TransmissionType).find((option) => option === e.target.value);
+                  const value = Object.values(TransmissionType).find((option) => option === (e.target.value as TransmissionType));
                   if (value) setTransmission(value);
                 }} className="w-full rounded-lg border px-3 py-2 text-sm bg-white dark:bg-[#0B1827]">
                   <option value={TransmissionType.Automatic}>Automatic</option>
@@ -225,7 +225,7 @@ export default function CarsAdminPage() {
             <div>
               <label className="block text-xs font-medium mb-1">Publication Status</label>
               <select value={status} onChange={(e) => {
-                  const value = Object.values(PublicationStatus).find((option) => option === e.target.value);
+                  const value = Object.values(PublicationStatus).find((option) => option === (e.target.value as PublicationStatus));
                   if (value) setStatus(value);
                 }} className="w-full rounded-lg border px-3 py-2 text-sm bg-white dark:bg-[#0B1827]">
                 {Object.values(PublicationStatus).map((s) => (
