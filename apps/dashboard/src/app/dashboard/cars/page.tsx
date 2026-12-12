@@ -65,7 +65,7 @@ export default function CarsAdminPage() {
   };
 
   const saveMutation = useMutation({
-    mutationFn: () => {
+    mutationFn: async (): Promise<void> => {
       const payload = {
         slug: editing?.slug ?? `${make}-${model}-${year}`.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
         make: make.trim(),
@@ -80,7 +80,11 @@ export default function CarsAdminPage() {
         currencyCode: dailyPrice ? currencyCode : null,
         status,
       };
-      return editing ? api.updateCar(editing.id, payload) : api.createCar(payload);
+      if (editing) {
+        await api.updateCar(editing.id, payload);
+        return;
+      }
+      await api.createCar(payload);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-cars'] });
