@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useLocale, useTranslations } from 'next-intl';
 import { inquirySchema, type InquiryFormInput } from '@adnan-tours/shared-schemas';
-import { ServiceCategoryType, type InquirySubmissionResponse } from '@adnan-tours/shared-types';
+import type { ServiceCategoryType, InquirySubmissionResponse } from '@adnan-tours/shared-types';
 import { browserApiClient, ApiClientError } from '@/lib/api';
 import { trackEvent } from '@/lib/analytics';
 
